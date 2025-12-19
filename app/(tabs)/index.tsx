@@ -1,98 +1,381 @@
+import React, { useState, useEffect } from 'react';
+import { StyleSheet, View, Text, TextInput, TouchableOpacity, Dimensions, SafeAreaView, KeyboardAvoidingView, Platform, Alert, DimensionValue } from 'react-native';
 import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { FontAwesome5 } from '@expo/vector-icons';
+import { StatusBar } from 'expo-status-bar';
+import { Colors } from '@/constants/theme';
+import Animated, { 
+  useSharedValue, 
+  useAnimatedStyle, 
+  withTiming, 
+  withSequence, 
+  withDelay,
+  Easing,
+  runOnJS
+} from 'react-native-reanimated';
+import { authService } from '@/services/auth.service';
+import { useRouter } from 'expo-router';
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+const { width, height } = Dimensions.get('window');
 
-export default function HomeScreen() {
+// Doodle icons configuration
+const DOODLES = [
+  { name: 'users', top: '10%', left: '15%' },
+  { name: 'user-tie', top: '50%', left: '80%' },
+  { name: 'calendar-alt', top: '70%', left: '10%' },
+  { name: 'chart-line', top: '85%', left: '75%' },
+  { name: 'clipboard-list', top: '5%', left: '60%' },
+  { name: 'briefcase', top: '20%', left: '5%' },
+  { name: 'file-invoice', top: '90%', left: '5%' },
+  { name: 'id-badge', top: '40%', left: '25%' },
+  { name: 'id-card-alt', top: '60%', left: '85%' },
+];
+
+export default function LoginScreen() {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [rememberMe, setRememberMe] = useState(false);
+  const [loading, setLoading] = useState(false);
+  
+  // Boot Animation State
+  const [isBooting, setIsBooting] = useState(true);
+
+  // Force Light Theme for Login Screen
+  const theme = Colors['light'];
+  const router = useRouter();
+
+  // Animation Values
+  const splashOpacity = useSharedValue(1);
+  const splashScale = useSharedValue(0.8);
+  const formOpacity = useSharedValue(0);
+
+  // Doodle Animation (Legacy code adapted)
+  const doodleAnim = useSharedValue(0);
+
+  useEffect(() => {
+    // Doodle float - endless loop
+    doodleAnim.value = withSequence(
+      withTiming(1, { duration: 3000 }),
+      withTiming(0, { duration: 3000 })
+    );
+  }, []);
+
+  // Boot Sequence
+  useEffect(() => {
+    // 1. Scale Up Logo
+    splashScale.value = withTiming(1, { duration: 800, easing: Easing.out(Easing.back(1.5)) });
+    
+    // 2. Wait then Fade Out Splash, Fade In Form
+    setTimeout(() => {
+        splashOpacity.value = withTiming(0, { duration: 500 }, (finished) => {
+            if (finished) runOnJS(setIsBooting)(false);
+        });
+        formOpacity.value = withDelay(400, withTiming(1, { duration: 600 }));
+    }, 2000);
+  }, []);
+
+
+  const handleLogin = async () => {
+      // Basic Validation
+      if (!email || !password) {
+        Alert.alert('Error', 'Please enter both email and password');
+        return;
+      }
+
+      setLoading(true);
+      const success = await authService.login(email, password);
+      setLoading(false);
+
+      if (success) {
+          // Navigate to Dashboard
+          router.replace('/dashboard');
+      } else {
+          Alert.alert('Login Failed', 'Invalid email or password');
+      }
+  };
+
+  const animatedSplashStyle = useAnimatedStyle(() => ({
+      opacity: splashOpacity.value,
+      transform: [{ scale: splashScale.value }],
+  }));
+
+  const animatedFormStyle = useAnimatedStyle(() => ({
+      opacity: formOpacity.value,
+      transform: [
+          { translateY: withTiming(formOpacity.value === 1 ? 0 : 20) } 
+      ]
+  }));
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.background }]}>
+      {/* Force Dark Status Bar (Black Text) for Light Background */}
+      <StatusBar style="dark" />
+      
+      {/* Boot Animation Overlay */}
+      {isBooting && (
+          <View style={[StyleSheet.absoluteFill, styles.splashContainer, { backgroundColor: theme.background }]}>
+              <Animated.View style={[styles.splashLogoContainer, animatedSplashStyle]}>
+                   <Image
+                      source={require('@/assets/images/HrXpert-tight.png')}
+                      style={styles.splashLogo}
+                      contentFit="contain"
+                    />
+              </Animated.View>
+          </View>
+      )}
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+      {/* Main Login Screen (Behind Splash) */}
+      <View style={[styles.container, { backgroundColor: theme.background }]}>
+        {/* Doodle Background */}
+        <View style={styles.doodleContainer}>
+          {DOODLES.map((doodle, index) => (
+            <View
+              key={index}
+              style={[
+                styles.doodleItem,
+                {
+                  top: doodle.top as DimensionValue,
+                  left: doodle.left as DimensionValue,
+                },
+              ]}
+            >
+              <FontAwesome5 name={doodle.name} size={32} color="rgba(0, 0, 0, 0.05)" />
+            </View>
+          ))}
+        </View>
+
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined} 
+          style={styles.keyboardView}
+        >
+          <Animated.View style={[
+            styles.loginCard, 
+            animatedFormStyle,
+            { 
+              backgroundColor: 'rgba(255, 255, 255, 0.95)',
+              borderColor: 'rgba(255, 255, 255, 0.2)'
+            }
+          ]}>
+            {/* Logo and Header */}
+            <View style={styles.header}>
+              <View style={styles.logoContainer}>
+                <Image
+                  source={require('@/assets/images/HrXpert-tight.png')}
+                  style={styles.logo}
+                  contentFit="contain"
+                />
+              </View>
+              <Text style={[styles.welcomeText, { color: theme.primary }]}>Welcome !</Text>
+              <Text style={[styles.subtitle, { color: theme.textSecondary }]}>Sign in to continue to your account</Text>
+            </View>
+
+            {/* Login Form */}
+            <View style={styles.form}>
+              {/* Email */}
+              <View style={styles.formField}>
+                <Text style={[styles.label, { color: theme.textPrimary }]}>
+                  <FontAwesome5 name="envelope" size={14} color={theme.textMuted} /> Email Address
+                </Text>
+                <TextInput
+                  style={[styles.input, { backgroundColor: theme.inputBackground, borderColor: theme.border, color: theme.textPrimary }]}
+                  placeholder="Enter your email"
+                  placeholderTextColor={theme.textMuted}
+                  value={email}
+                  onChangeText={setEmail}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                />
+              </View>
+
+              {/* Password */}
+              <View style={styles.formField}>
+                <Text style={[styles.label, { color: theme.textPrimary }]}>
+                  <FontAwesome5 name="key" size={14} color={theme.textMuted} /> Password
+                </Text>
+                <TextInput
+                  style={[styles.input, { backgroundColor: theme.inputBackground, borderColor: theme.border, color: theme.textPrimary }]}
+                  placeholder="Enter your password"
+                  placeholderTextColor={theme.textMuted}
+                  value={password}
+                  onChangeText={setPassword}
+                  secureTextEntry
+                />
+              </View>
+
+              {/* Remember Me & Forgot Password */}
+              <View style={styles.optionsRow}>
+                <TouchableOpacity
+                  style={styles.checkboxContainer}
+                  onPress={() => setRememberMe(!rememberMe)}
+                  activeOpacity={0.8}
+                >
+                  <View style={[styles.checkbox, { backgroundColor: theme.inputBackground, borderColor: theme.border }, rememberMe && { backgroundColor: theme.primary, borderColor: theme.primary }]}>
+                    {rememberMe && <FontAwesome5 name="check" size={12} color="white" />}
+                  </View>
+                  <Text style={[styles.rememberLabel, { color: theme.textSecondary }]}>Remember me</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity>
+                  <Text style={[styles.forgotPassword, { color: theme.primary }]}>Forgot password?</Text>
+                </TouchableOpacity>
+              </View>
+
+              {/* Login Button */}
+              <TouchableOpacity 
+                style={[styles.loginButton, { backgroundColor: theme.primary, opacity: loading ? 0.7 : 1 }]} 
+                activeOpacity={0.8}
+                onPress={handleLogin}
+                disabled={loading}
+              >
+                <Text style={styles.loginButtonText}>{loading ? 'Logging in...' : 'Login'}</Text>
+              </TouchableOpacity>
+            </View>
+          </Animated.View>
+        </KeyboardAvoidingView>
+      </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
+  safeArea: {
+    flex: 1,
+  },
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    position: 'relative',
+  },
+  // Spash Styles
+  splashContainer: {
+      justifyContent: 'center',
+      alignItems: 'center',
+      zIndex: 10,
+  },
+  splashLogoContainer: {
+      width: width * 0.9, 
+      height: 200, 
+      justifyContent: 'center',
+      alignItems: 'center',
+  },
+  splashLogo: {
+      width: '100%',
+      height: '100%',
+  },
+  doodleContainer: {
+    ...StyleSheet.absoluteFillObject,
+    zIndex: 0,
+    overflow: 'hidden',
+  },
+  doodleItem: {
+    position: 'absolute',
+  },
+  keyboardView: {
+    width: '100%',
+    alignItems: 'center',
+    zIndex: 1,
+    padding: 20,
+  },
+  loginCard: {
+    width: '100%',
+    maxWidth: 350,
+    borderRadius: 16,
+    padding: 20,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.1,
+    shadowRadius: 20,
+    elevation: 5,
+    borderWidth: 1,
+  },
+  header: {
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  logoContainer: {
+    marginBottom: 10,
+    marginTop: 10,
+    height: 100,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  logo: {
+    width: 250, 
+    height: 100, 
+  },
+  welcomeText: {
+    fontSize: 24,
+    fontWeight: '800',
+    marginBottom: 8,
+    textAlign: 'center',
+  },
+  subtitle: {
+    fontSize: 14,
+    fontWeight: '500',
+    textAlign: 'center',
+    opacity: 0.9,
+  },
+  form: {
+    gap: 15,
+  },
+  formField: {
+    marginBottom: 0,
+  },
+  label: {
+    fontSize: 14,
+    fontWeight: '600',
+    marginBottom: 6,
+  },
+  input: {
+    width: '100%',
+    height: 48,
+    borderWidth: 2,
+    borderRadius: 12,
+    paddingHorizontal: 15,
+    fontSize: 16,
+  },
+  optionsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    justifyContent: 'space-between',
+    marginBottom: 5,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  checkboxContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  checkbox: {
+    width: 20,
+    height: 20,
+    borderRadius: 4,
+    borderWidth: 2,
+    marginRight: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  rememberLabel: {
+    fontSize: 14,
+    fontWeight: '500',
+  },
+  forgotPassword: {
+    fontSize: 14,
+    fontWeight: '500',
+  },
+  loginButton: {
+    height: 48,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 12,
+    elevation: 4,
+    marginTop: 10,
+  },
+  loginButtonText: {
+    color: 'white',
+    fontSize: 16,
+    fontWeight: '600',
   },
 });

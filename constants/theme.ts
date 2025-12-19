@@ -5,25 +5,55 @@
 
 import { Platform } from 'react-native';
 
-const tintColorLight = '#0a7ea4';
-const tintColorDark = '#fff';
+const tintColorLight = '#ff5035';
+const tintColorDark = '#ff5035';
 
 export const Colors = {
   light: {
     text: '#11181C',
-    background: '#fff',
+    background: '#f7fafc',
     tint: tintColorLight,
     icon: '#687076',
     tabIconDefault: '#687076',
     tabIconSelected: tintColorLight,
+
+    // HrXpert Brand
+    primary: '#ff5035',
+    primaryDark: '#d63821',
+    secondary: '#1a202c',
+    card: '#ffffff',
+    textPrimary: '#1a202c',
+    textSecondary: '#718096',
+    textMuted: '#718096',
+    border: '#e2e8f0',
+    inputBackground: '#ffffff',
+    success: '#10b981',
+    danger: '#ef4444',
+    cardHeader: '#1e293b', // Specific dark card in dashboard
+    swipeBtnBg: '#ffffff',
   },
   dark: {
     text: '#ECEDEE',
-    background: '#151718',
+    background: '#111827', // Gray 900
     tint: tintColorDark,
     icon: '#9BA1A6',
     tabIconDefault: '#9BA1A6',
     tabIconSelected: tintColorDark,
+
+    // HrXpert Brand
+    primary: '#ff5035',
+    primaryDark: '#ff725d', // Lighter for dark mode
+    secondary: '#ffffff',
+    card: '#1f2937', // Gray 800
+    textPrimary: '#f9fafb',
+    textSecondary: '#9ca3af',
+    textMuted: '#6b7280',
+    border: '#374151',
+    inputBackground: '#374151',
+    success: '#34d399',
+    danger: '#f87171',
+    cardHeader: '#0f172a', // Darker slate
+    swipeBtnBg: '#111827',
   },
 };
 

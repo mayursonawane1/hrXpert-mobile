@@ -1,33 +1,74 @@
 import { Tabs } from 'expo-router';
 import React from 'react';
+import { Platform } from 'react-native';
 
 import { HapticTab } from '@/components/haptic-tab';
-import { IconSymbol } from '@/components/ui/icon-symbol';
 import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useAppTheme } from '@/components/ThemeContext';
+import { Ionicons, FontAwesome5, MaterialIcons } from '@expo/vector-icons';
 
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
+  const { theme: colorScheme } = useAppTheme();
+  const theme = Colors[colorScheme];
 
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
+        tabBarActiveTintColor: theme.primary,
+        tabBarInactiveTintColor: theme.tabIconDefault,
         headerShown: false,
         tabBarButton: HapticTab,
+        tabBarStyle: Platform.select({
+          ios: {
+            position: 'absolute',
+            backgroundColor: theme.background,
+            borderTopColor: theme.border,
+          },
+          default: {
+            backgroundColor: theme.background,
+            borderTopColor: theme.border,
+          },
+        }),
       }}>
+
+      {/* Hide Index/Login from Tab Bar and Hide Tab Bar on Login Screen */}
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Home',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
+          href: null,
+          tabBarStyle: { display: 'none' },
         }}
       />
+
       <Tabs.Screen
-        name="explore"
+        name="dashboard"
         options={{
-          title: 'Explore',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="paperplane.fill" color={color} />,
+          title: 'Dashboard',
+          tabBarIcon: ({ color }) => <Ionicons size={24} name="home" color={color} />,
+        }}
+      />
+
+      <Tabs.Screen
+        name="leaves"
+        options={{
+          title: 'Leaves',
+          tabBarIcon: ({ color }) => <FontAwesome5 size={20} name="calendar-minus" color={color} />,
+        }}
+      />
+
+      <Tabs.Screen
+        name="calendar"
+        options={{
+          title: 'Calendar',
+          tabBarIcon: ({ color }) => <Ionicons size={24} name="calendar" color={color} />,
+        }}
+      />
+
+      <Tabs.Screen
+        name="payslip"
+        options={{
+          title: 'Pay Slip',
+          tabBarIcon: ({ color }) => <Ionicons size={24} name="document-text" color={color} />,
         }}
       />
     </Tabs>
