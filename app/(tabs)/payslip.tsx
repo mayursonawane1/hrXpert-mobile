@@ -1,294 +1,406 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, FlatList } from 'react-native';
-import { Colors } from '@/constants/theme';
-import { useAppTheme } from '@/components/ThemeContext';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
+import React from "react";
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+} from "react-native";
+import { Colors } from "@/constants/theme";
+import { useAppTheme } from "@/components/ThemeContext";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Ionicons } from "@expo/vector-icons";
 
 interface Payslip {
-    id: string;
-    month: string;
-    year: string;
-    netPay: number;
-    earnings: number;
-    deductions: number;
-    paymentDate: string;
-    status: 'Paid' | 'Processing';
+  id: string;
+  month: string;
+  year: string;
+  netPay: number;
+  earnings: number;
+  deductions: number;
+  paymentDate: string;
+  status: "Paid" | "Processing";
 }
 
 const MOCK_PAYSLIPS: Payslip[] = [
-    { id: '1', month: 'November', year: '2025', netPay: 85400, earnings: 95000, deductions: 9600, paymentDate: '30 Nov 2025', status: 'Paid' },
-    { id: '2', month: 'October', year: '2025', netPay: 85400, earnings: 95000, deductions: 9600, paymentDate: '31 Oct 2025', status: 'Paid' },
-    { id: '3', month: 'September', year: '2025', netPay: 82100, earnings: 92000, deductions: 9900, paymentDate: '30 Sep 2025', status: 'Paid' },
-    { id: '4', month: 'August', year: '2025', netPay: 82100, earnings: 92000, deductions: 9900, paymentDate: '31 Aug 2025', status: 'Paid' },
-    { id: '5', month: 'July', year: '2025', netPay: 78000, earnings: 85000, deductions: 7000, paymentDate: '31 Jul 2025', status: 'Paid' },
+  {
+    id: "1",
+    month: "November",
+    year: "2025",
+    netPay: 85400,
+    earnings: 95000,
+    deductions: 9600,
+    paymentDate: "30 Nov 2025",
+    status: "Paid",
+  },
+  {
+    id: "2",
+    month: "October",
+    year: "2025",
+    netPay: 85400,
+    earnings: 95000,
+    deductions: 9600,
+    paymentDate: "31 Oct 2025",
+    status: "Paid",
+  },
+  {
+    id: "3",
+    month: "September",
+    year: "2025",
+    netPay: 82100,
+    earnings: 92000,
+    deductions: 9900,
+    paymentDate: "30 Sep 2025",
+    status: "Paid",
+  },
+  {
+    id: "4",
+    month: "August",
+    year: "2025",
+    netPay: 82100,
+    earnings: 92000,
+    deductions: 9900,
+    paymentDate: "31 Aug 2025",
+    status: "Paid",
+  },
+  {
+    id: "5",
+    month: "July",
+    year: "2025",
+    netPay: 78000,
+    earnings: 85000,
+    deductions: 7000,
+    paymentDate: "31 Jul 2025",
+    status: "Paid",
+  },
 ];
 
 export default function PaySlipScreen() {
-    const { theme: colorScheme } = useAppTheme();
-    const theme = Colors[colorScheme];
-    const styles = createStyles(theme);
+  const { theme: colorScheme } = useAppTheme();
+  const theme = Colors[colorScheme];
+  const insets = useSafeAreaInsets();
+  const styles = createStyles(theme, insets);
 
-    const formatCurrency = (amount: number) => {
-        return '₹' + amount.toLocaleString('en-IN');
-    };
+  const formatCurrency = (amount: number) => {
+    return "₹" + amount.toLocaleString("en-IN");
+  };
 
-    const renderLatestPayslip = () => {
-        const latest = MOCK_PAYSLIPS[0];
-        return (
-            <View style={styles.featuredCard}>
-                <View style={styles.featuredHeader}>
-                    <View>
-                        <Text style={styles.featuredLabel}>Latest Payslip</Text>
-                        <Text style={styles.featuredDate}>{latest.month} {latest.year}</Text>
-                    </View>
-                    <View style={styles.statusChip}>
-                        <Text style={styles.statusText}>{latest.status}</Text>
-                    </View>
-                </View>
-
-                <View style={styles.amountContainer}>
-                    <Text style={styles.netPayLabel}>Net Pay</Text>
-                    <Text style={styles.netPayAmount}>{formatCurrency(latest.netPay)}</Text>
-                </View>
-
-                <View style={styles.divider} />
-
-                <View style={styles.breakdownRow}>
-                    <View>
-                        <Text style={styles.breakdownLabel}>Earnings</Text>
-                        <Text style={styles.earningText}>{formatCurrency(latest.earnings)}</Text>
-                    </View>
-                    <View style={{ alignItems: 'flex-end' }}>
-                        <Text style={styles.breakdownLabel}>Deductions</Text>
-                        <Text style={styles.deductionText}>{formatCurrency(latest.deductions)}</Text>
-                    </View>
-                </View>
-
-                <TouchableOpacity style={styles.downloadButtonMain}>
-                    <Ionicons name="download-outline" size={20} color="#fff" />
-                    <Text style={styles.downloadButtonText}>Download PDF</Text>
-                </TouchableOpacity>
-            </View>
-        );
-    };
-
-    const renderHistoryItem = ({ item }: { item: Payslip }) => (
-        <TouchableOpacity style={styles.historyCard}>
-            <View style={styles.historyIcon}>
-                <Ionicons name="document-text-outline" size={24} color={theme.primary} />
-            </View>
-            <View style={styles.historyContent}>
-                <Text style={styles.historyMonth}>{item.month} {item.year}</Text>
-                <Text style={styles.historyDate}>Paid on {item.paymentDate}</Text>
-            </View>
-            <View style={styles.historyRight}>
-                <Text style={styles.historyAmount}>{formatCurrency(item.netPay)}</Text>
-                <Ionicons name="chevron-forward" size={20} color={theme.textSecondary} />
-            </View>
-        </TouchableOpacity>
-    );
-
+  const renderLatestPayslip = () => {
+    const latest = MOCK_PAYSLIPS[0];
     return (
-        <SafeAreaView style={styles.container} edges={['top']}>
-            <View style={styles.header}>
-                <Text style={styles.headerTitle}>Pay Slips</Text>
-                <TouchableOpacity style={styles.filterBtn}>
-                    <Ionicons name="filter-outline" size={24} color={theme.textPrimary} />
-                </TouchableOpacity>
-            </View>
+      <View style={styles.featuredCard}>
+        <View style={styles.featuredHeader}>
+          <View>
+            <Text style={styles.featuredLabel}>Latest Payslip</Text>
+            <Text style={styles.featuredDate}>
+              {latest.month} {latest.year}
+            </Text>
+          </View>
+          <View style={styles.statusChip}>
+            <Text style={styles.statusText}>{latest.status}</Text>
+          </View>
+        </View>
 
-            <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-                {renderLatestPayslip()}
+        <View style={styles.amountContainer}>
+          <Text style={styles.netPayLabel}>Net Pay</Text>
+          <Text style={styles.netPayAmount}>
+            {formatCurrency(latest.netPay)}
+          </Text>
+        </View>
 
-                <View style={styles.sectionHeaderContainer}>
-                    <Text style={styles.sectionHeader}>History</Text>
-                </View>
+        <View style={styles.divider} />
 
-                <View style={styles.listContainer}>
-                    {MOCK_PAYSLIPS.slice(1).map((item) => (
-                        <React.Fragment key={item.id}>
-                            {renderHistoryItem({ item })}
-                        </React.Fragment>
-                    ))}
-                </View>
-            </ScrollView>
-        </SafeAreaView>
+        <View style={styles.breakdownRow}>
+          <View>
+            <Text style={styles.breakdownLabel}>Earnings</Text>
+            <Text style={styles.earningText}>
+              {formatCurrency(latest.earnings)}
+            </Text>
+          </View>
+          <View style={{ alignItems: "flex-end" }}>
+            <Text style={styles.breakdownLabel}>Deductions</Text>
+            <Text style={styles.deductionText}>
+              {formatCurrency(latest.deductions)}
+            </Text>
+          </View>
+        </View>
+
+        <TouchableOpacity style={styles.downloadButtonMain}>
+          <Ionicons name="download-outline" size={20} color="#fff" />
+          <Text style={styles.downloadButtonText}>Download PDF</Text>
+        </TouchableOpacity>
+      </View>
     );
+  };
+
+  const renderHistoryItem = ({ item }: { item: Payslip }) => (
+    <TouchableOpacity style={styles.historyCard}>
+      <View style={styles.historyIcon}>
+        <Ionicons
+          name="document-text-outline"
+          size={24}
+          color={theme.primary}
+        />
+      </View>
+      <View style={styles.historyContent}>
+        <Text style={styles.historyMonth}>
+          {item.month} {item.year}
+        </Text>
+        <Text style={styles.historyDate}>Paid on {item.paymentDate}</Text>
+      </View>
+      <View style={styles.historyRight}>
+        <Text style={styles.historyAmount}>{formatCurrency(item.netPay)}</Text>
+        <Ionicons
+          name="chevron-forward"
+          size={20}
+          color={theme.textSecondary}
+        />
+      </View>
+    </TouchableOpacity>
+  );
+
+  return (
+    <View style={styles.container}>
+      {/* Scrollable Content */}
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        {renderLatestPayslip()}
+
+        <View style={styles.sectionHeaderContainer}>
+          <Text style={styles.sectionHeader}>History</Text>
+        </View>
+
+        <View style={styles.listContainer}>
+          {MOCK_PAYSLIPS.slice(1).map((item) => (
+            <React.Fragment key={item.id}>
+              {renderHistoryItem({ item })}
+            </React.Fragment>
+          ))}
+        </View>
+      </ScrollView>
+
+      {/* Fixed Header */}
+      <View style={styles.header}>
+        <View style={styles.headerTitleContainer}>
+          <View style={styles.headerIconBg}>
+            <Ionicons name="receipt-outline" size={20} color={theme.primary} />
+          </View>
+          <Text style={styles.headerTitle}>Pay Slips</Text>
+        </View>
+        <TouchableOpacity style={styles.filterBtn}>
+          <Ionicons name="filter-outline" size={24} color={theme.textPrimary} />
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
 }
 
-const createStyles = (theme: any) => StyleSheet.create({
+const createStyles = (theme: any, insets: any) =>
+  StyleSheet.create({
     container: {
-        flex: 1,
-        backgroundColor: theme.background,
+      flex: 1,
+      backgroundColor: theme.background,
     },
     header: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        paddingHorizontal: 20,
-        paddingVertical: 15,
-        backgroundColor: theme.background,
+      position: "absolute",
+      top: 0,
+      left: 0,
+      right: 0,
+      zIndex: 100,
+      backgroundColor: theme.background,
+      borderBottomWidth: 1,
+      borderBottomColor: theme.border,
+      paddingHorizontal: 20,
+      paddingBottom: 15,
+      paddingTop: insets.top + 10,
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+      shadowColor: "#000",
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.05,
+      shadowRadius: 10,
+      elevation: 4,
+    },
+    headerTitleContainer: {
+      flexDirection: "row",
+      alignItems: "center",
+    },
+    headerIconBg: {
+      width: 36,
+      height: 36,
+      borderRadius: 10,
+      backgroundColor: theme.card,
+      justifyContent: "center",
+      alignItems: "center",
+      marginRight: 10,
+      borderWidth: 1,
+      borderColor: theme.border,
     },
     headerTitle: {
-        fontSize: 28,
-        fontWeight: 'bold',
-        color: theme.textPrimary,
+      fontSize: 24,
+      fontWeight: "bold",
+      color: theme.textPrimary,
     },
     filterBtn: {
-        padding: 8,
-        backgroundColor: theme.card,
-        borderRadius: 12,
+      padding: 8,
+      backgroundColor: theme.card,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: theme.border, // Add border to match icon bg style slightly
     },
     scrollContent: {
-        paddingBottom: 20,
+      paddingTop: insets.top + 80, // Space for header
+      paddingBottom: 20,
     },
     featuredCard: {
-        margin: 20,
-        backgroundColor: theme.cardHeader, // Dark card for contrast even in light mode if defined, or fallback to primary
-        borderRadius: 24,
-        padding: 24,
-        elevation: 4,
-        shadowColor: theme.primary,
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.2,
-        shadowRadius: 12,
+      margin: 20,
+      backgroundColor: theme.cardHeader, // Dark card for contrast even in light mode if defined, or fallback to primary
+      borderRadius: 24,
+      padding: 24,
+      elevation: 4,
+      shadowColor: theme.primary,
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.2,
+      shadowRadius: 12,
     },
     featuredHeader: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'flex-start',
-        marginBottom: 20,
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "flex-start",
+      marginBottom: 20,
     },
     featuredLabel: {
-        fontSize: 14,
-        color: '#94a3b8',
-        fontWeight: '500',
+      fontSize: 14,
+      color: "#94a3b8",
+      fontWeight: "500",
     },
     featuredDate: {
-        fontSize: 20,
-        fontWeight: 'bold',
-        color: '#fff',
-        marginTop: 4,
+      fontSize: 20,
+      fontWeight: "bold",
+      color: "#fff",
+      marginTop: 4,
     },
     statusChip: {
-        backgroundColor: 'rgba(16, 185, 129, 0.2)', // Green transparent
-        paddingHorizontal: 10,
-        paddingVertical: 4,
-        borderRadius: 20,
+      backgroundColor: "rgba(16, 185, 129, 0.2)", // Green transparent
+      paddingHorizontal: 10,
+      paddingVertical: 4,
+      borderRadius: 20,
     },
     statusText: {
-        color: '#34d399',
-        fontSize: 12,
-        fontWeight: '600',
+      color: "#34d399",
+      fontSize: 12,
+      fontWeight: "600",
     },
     amountContainer: {
-        marginBottom: 20,
+      marginBottom: 20,
     },
     netPayLabel: {
-        fontSize: 14,
-        color: '#94a3b8',
+      fontSize: 14,
+      color: "#94a3b8",
     },
     netPayAmount: {
-        fontSize: 36,
-        fontWeight: '800',
-        color: '#fff',
-        marginTop: 4,
-        letterSpacing: 0.5,
+      fontSize: 36,
+      fontWeight: "800",
+      color: "#fff",
+      marginTop: 4,
+      letterSpacing: 0.5,
     },
     divider: {
-        height: 1,
-        backgroundColor: 'rgba(255,255,255,0.1)',
-        marginBottom: 20,
+      height: 1,
+      backgroundColor: "rgba(255,255,255,0.1)",
+      marginBottom: 20,
     },
     breakdownRow: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        marginBottom: 24,
+      flexDirection: "row",
+      justifyContent: "space-between",
+      marginBottom: 24,
     },
     breakdownLabel: {
-        fontSize: 12,
-        color: '#94a3b8',
-        marginBottom: 4,
+      fontSize: 12,
+      color: "#94a3b8",
+      marginBottom: 4,
     },
     earningText: {
-        fontSize: 16,
-        color: '#fff',
-        fontWeight: '600',
+      fontSize: 16,
+      color: "#fff",
+      fontWeight: "600",
     },
     deductionText: {
-        fontSize: 16,
-        color: '#ef4444', // Red for deductions
-        fontWeight: '600',
+      fontSize: 16,
+      color: "#ef4444", // Red for deductions
+      fontWeight: "600",
     },
     downloadButtonMain: {
-        backgroundColor: theme.primary,
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
-        paddingVertical: 14,
-        borderRadius: 16,
+      backgroundColor: theme.primary,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      paddingVertical: 14,
+      borderRadius: 16,
     },
     downloadButtonText: {
-        color: '#fff',
-        fontWeight: '600',
-        marginLeft: 8,
-        fontSize: 15,
+      color: "#fff",
+      fontWeight: "600",
+      marginLeft: 8,
+      fontSize: 15,
     },
     sectionHeaderContainer: {
-        paddingHorizontal: 20,
-        marginBottom: 10,
+      paddingHorizontal: 20,
+      marginBottom: 10,
     },
     sectionHeader: {
-        fontSize: 18,
-        fontWeight: '600',
-        color: theme.textPrimary,
+      fontSize: 18,
+      fontWeight: "600",
+      color: theme.textPrimary,
     },
     listContainer: {
-        paddingHorizontal: 20,
+      paddingHorizontal: 20,
     },
     historyCard: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        backgroundColor: theme.card,
-        padding: 16,
-        borderRadius: 16,
-        marginBottom: 12,
-        elevation: 1,
-        shadowColor: "#000",
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.05,
-        shadowRadius: 4,
+      flexDirection: "row",
+      alignItems: "center",
+      backgroundColor: theme.card,
+      padding: 16,
+      borderRadius: 16,
+      marginBottom: 12,
+      elevation: 1,
+      shadowColor: "#000",
+      shadowOffset: { width: 0, height: 1 },
+      shadowOpacity: 0.05,
+      shadowRadius: 4,
     },
     historyIcon: {
-        width: 48,
-        height: 48,
-        borderRadius: 24,
-        backgroundColor: theme.background,
-        justifyContent: 'center',
-        alignItems: 'center',
-        marginRight: 16,
+      width: 48,
+      height: 48,
+      borderRadius: 24,
+      backgroundColor: theme.background,
+      justifyContent: "center",
+      alignItems: "center",
+      marginRight: 16,
     },
     historyContent: {
-        flex: 1,
+      flex: 1,
     },
     historyMonth: {
-        fontSize: 16,
-        fontWeight: '600',
-        color: theme.textPrimary,
-        marginBottom: 2,
+      fontSize: 16,
+      fontWeight: "600",
+      color: theme.textPrimary,
+      marginBottom: 2,
     },
     historyDate: {
-        fontSize: 12,
-        color: theme.textSecondary,
+      fontSize: 12,
+      color: theme.textSecondary,
     },
     historyRight: {
-        alignItems: 'flex-end',
+      alignItems: "flex-end",
     },
     historyAmount: {
-        fontSize: 15,
-        fontWeight: '600',
-        color: theme.textPrimary,
-        marginBottom: 4,
+      fontSize: 15,
+      fontWeight: "600",
+      color: theme.textPrimary,
+      marginBottom: 4,
     },
-});
+  });
