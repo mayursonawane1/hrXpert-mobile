@@ -88,16 +88,28 @@ export default function DashboardScreen() {
   };
 
   const pan = Gesture.Pan()
+    .activeOffsetX([-20, 20]) // Prevent accidental activation during scroll
     .onChange((event) => {
-      if (event.translationX > 0 && event.translationX <= MAX_TRANSLATE) {
-        translateX.value = event.translationX;
-      }
+      // Clamp the value to ensure it stays within bounds
+      translateX.value = Math.max(
+        0,
+        Math.min(event.translationX, MAX_TRANSLATE),
+      );
     })
     .onEnd(() => {
       if (translateX.value > SWIPE_THRESHOLD) {
-        translateX.value = withSpring(MAX_TRANSLATE);
-        runOnJS(handlePunchAction)();
+        // Snap to end, then trigger action
+        translateX.value = withSpring(
+          MAX_TRANSLATE,
+          { damping: 20, stiffness: 200 },
+          (finished) => {
+            if (finished) {
+              runOnJS(handlePunchAction)();
+            }
+          },
+        );
       } else {
+        // Snap back to start
         translateX.value = withSpring(0);
       }
     });
