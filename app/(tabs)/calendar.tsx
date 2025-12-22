@@ -28,16 +28,22 @@ export default function CalendarScreen() {
 
   const getMarkedDates = () => {
     const marked: any = {};
+    const baseContainerStyle = {
+      width: 36,
+      height: 36,
+      borderRadius: 18,
+      justifyContent: "center",
+      alignItems: "center",
+    } as const;
+
     Object.keys(attendanceData).forEach((date) => {
       const status = attendanceData[date].status;
       if (status === "present") {
         marked[date] = {
           customStyles: {
             container: {
+              ...baseContainerStyle,
               backgroundColor: theme.success,
-              borderRadius: 24, // Circular
-              justifyContent: "center",
-              alignItems: "center",
             },
             text: {
               color: "#ffffff",
@@ -49,10 +55,8 @@ export default function CalendarScreen() {
         marked[date] = {
           customStyles: {
             container: {
+              ...baseContainerStyle,
               backgroundColor: theme.danger,
-              borderRadius: 24, // Circular
-              justifyContent: "center",
-              alignItems: "center",
             },
             text: {
               color: "#ffffff",
@@ -64,15 +68,15 @@ export default function CalendarScreen() {
     });
     // Mark today
     const today = new Date().toISOString().split("T")[0];
+    // If today is not already marked (or even if it is, maybe we want to overlay or just use the outline style if no status?)
+    // The current logic only marks today if not present/absent.
     if (!marked[today]) {
       marked[today] = {
         customStyles: {
           container: {
+            ...baseContainerStyle,
             borderColor: theme.primary,
-            borderWidth: 1.5,
-            borderRadius: 24, // Circular
-            justifyContent: "center",
-            alignItems: "center",
+            borderWidth: 2,
           },
           text: {
             color: theme.textPrimary,
@@ -121,7 +125,7 @@ export default function CalendarScreen() {
                 ios: "System",
                 default: "sans-serif",
               }),
-              textDayFontWeight: "400",
+              textDayFontWeight: "500",
               textMonthFontWeight: "700",
               textDayHeaderFontWeight: "600",
               textDayFontSize: 16,
@@ -138,19 +142,15 @@ export default function CalendarScreen() {
             <View
               style={[styles.statIndicator, { backgroundColor: theme.success }]}
             />
-            <View>
-              <Text style={styles.statValue}>8</Text>
-              <Text style={styles.statLabel}>Present</Text>
-            </View>
+            <Text style={styles.statValue}>8</Text>
+            <Text style={styles.statLabel}>Present</Text>
           </View>
           <View style={styles.statCard}>
             <View
               style={[styles.statIndicator, { backgroundColor: theme.danger }]}
             />
-            <View>
-              <Text style={styles.statValue}>2</Text>
-              <Text style={styles.statLabel}>Absent</Text>
-            </View>
+            <Text style={styles.statValue}>2</Text>
+            <Text style={styles.statLabel}>Absent</Text>
           </View>
           <View style={styles.statCard}>
             <View
@@ -159,10 +159,8 @@ export default function CalendarScreen() {
                 { backgroundColor: theme.textMuted },
               ]}
             />
-            <View>
-              <Text style={styles.statValue}>12</Text>
-              <Text style={styles.statLabel}>Holidays</Text>
-            </View>
+            <Text style={styles.statValue}>12</Text>
+            <Text style={styles.statLabel}>Holidays</Text>
           </View>
         </View>
 
@@ -274,17 +272,17 @@ const createStyles = (theme: any, insets: any) =>
       backgroundColor: theme.card,
       borderWidth: 1,
       borderColor: theme.border,
-      elevation: 2, // For Android shadow
-      shadowColor: theme.textPrimary, // For iOS shadow
+      elevation: 2,
+      shadowColor: theme.textPrimary,
       shadowOffset: { width: 0, height: 2 },
       shadowOpacity: 0.1,
       shadowRadius: 8,
     },
     statsContainer: {
       flexDirection: "row",
-      justifyContent: "space-between",
       paddingHorizontal: 20,
       marginBottom: 30,
+      gap: 12,
     },
     statCard: {
       flex: 1,
@@ -295,7 +293,6 @@ const createStyles = (theme: any, insets: any) =>
       paddingVertical: 16,
       paddingHorizontal: 8,
       borderRadius: 20,
-      marginHorizontal: 6,
       borderWidth: 1,
       borderColor: theme.border,
       elevation: 1,

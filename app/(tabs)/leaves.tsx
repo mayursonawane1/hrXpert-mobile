@@ -11,6 +11,7 @@ import { Colors } from "@/constants/theme";
 import { useAppTheme } from "@/components/ThemeContext";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
+import { EndOfListFooter } from "@/components/EndOfListFooter";
 
 // Types
 interface LeaveType {
@@ -163,7 +164,12 @@ export default function LeavesScreen() {
         </ScrollView>
 
         <View style={styles.historySection}>
-          <View style={styles.sectionHeaderContainer}>
+          <View
+            style={[
+              styles.sectionHeaderContainer,
+              { paddingHorizontal: 0, marginBottom: 10 },
+            ]}
+          >
             <Ionicons
               name="time-outline"
               size={20}
@@ -204,6 +210,8 @@ export default function LeavesScreen() {
             </View>
           ))}
         </View>
+
+        <EndOfListFooter message="No more leave history" />
       </ScrollView>
 
       {/* Fixed Header */}

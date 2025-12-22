@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   ScrollView,
   Platform,
+  Image,
 } from "react-native";
 import {
   FontAwesome5,
@@ -174,6 +175,11 @@ export default function DashboardScreen() {
               <Ionicons name="menu" size={28} color={theme.textPrimary} />
             </TouchableOpacity>
 
+            <Image
+              source={{ uri: "https://avatar.iran.liara.run/public/boy" }}
+              style={styles.profileImage}
+            />
+
             <View>
               <Text
                 style={[styles.welcomeLabel, { color: theme.textSecondary }]}
@@ -182,29 +188,6 @@ export default function DashboardScreen() {
               </Text>
               <Text style={[styles.userName, { color: theme.textPrimary }]}>
                 Mayur Sonawane
-              </Text>
-            </View>
-          </View>
-
-          <View style={{ alignItems: "flex-end", gap: 5 }}>
-            <View
-              style={[
-                styles.dateContainer,
-                { backgroundColor: theme.card, shadowColor: theme.secondary },
-              ]}
-            >
-              <Ionicons
-                name="calendar-outline"
-                size={16}
-                color={theme.primary}
-                style={{ marginRight: 4 }}
-              />
-              <Text style={[styles.dateText, { color: theme.textPrimary }]}>
-                {currentDate.toLocaleDateString("en-GB", {
-                  day: "2-digit",
-                  month: "long",
-                  year: "numeric",
-                })}
               </Text>
             </View>
           </View>
@@ -399,8 +382,14 @@ const styles = StyleSheet.create({
     marginTop: Platform.OS === "android" ? Constants.statusBarHeight + 10 : 10,
   },
   menuButton: {
-    marginRight: 15,
+    marginRight: 10,
     marginTop: 5,
+  },
+  profileImage: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    marginRight: 12,
   },
   welcomeLabel: {
     fontSize: 14,
@@ -409,21 +398,6 @@ const styles = StyleSheet.create({
   userName: {
     fontSize: 20,
     fontWeight: "bold",
-  },
-  dateContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 20,
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
-    elevation: 2,
-  },
-  dateText: {
-    fontSize: 12,
-    fontWeight: "600",
   },
   // Card Styles (Refactored)
   card: {
